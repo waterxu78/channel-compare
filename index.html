@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>浪起 vs TMK · LTV 模拟器</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F5F5F7;
+    color: #1D1D1F;
+    padding: 32px 24px 64px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #E5E5E7;
+  }
+  header h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  header .sub { font-size: 13px; color: #86868B; margin-top: 4px; }
+  .notice {
+    background: #F5F5F7; border: 1px solid #E5E5E7; border-radius: 10px;
+    padding: 10px 14px; font-size: 12px; color: #424245; margin-bottom: 24px;
+  }
+  .notice b { color: #C00000; }
+  .btn {
+    background: #1D1D1F; color: #fff; border: none; padding: 8px 18px;
+    border-radius: 980px; font-size: 13px; cursor: pointer; font-weight: 500;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.82; }
+  .btn.ghost { background: transparent; color: #1D1D1F; border: 1px solid #D2D2D7; }
+  .btn.red { background: #C00000; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #fff; border-radius: 16px; border: 1px solid #E5E5E7;
+    padding: 24px; overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .card-head h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .card-head .tag {
+    font-size: 11px; color: #86868B; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .lang { background: #E04E4E; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  .tmk  { background: #0071E3; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+
+  .param {
+    display: grid; grid-template-columns: 96px 1fr 90px; gap: 12px;
+    align-items: center; margin-bottom: 14px;
+  }
+  .param label { font-size: 13px; color: #424245; }
+  .param label .help {
+    display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+    background: #E5E5E7; color: #86868B; text-align: center; font-size: 10px;
+    line-height: 14px; cursor: help; margin-left: 4px;
+  }
+  .param input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 4px; background: #E5E5E7; border-radius: 4px; outline: none;
+  }
+  .param input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; background: #1D1D1F;
+    border-radius: 50%; cursor: pointer; border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .param input[type=number] {
+    width: 100%; padding: 6px 10px; border: 1px solid #D2D2D7; border-radius: 8px;
+    font-size: 13px; text-align: right; font-family: inherit;
+  }
+
+  .metrics {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 20px;
+    padding-top: 20px; border-top: 1px solid #F0F0F2;
+  }
+  .metric {
+    padding: 14px; border-radius: 10px; background: #FAFAFB; position: relative;
+  }
+  .metric .name { font-size: 12px; color: #86868B; margin-bottom: 6px; }
+  .metric .val { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .metric .sub { font-size: 11px; color: #86868B; margin-top: 4px; }
+  .metric.bad  .val { color: #C00000; }
+  .metric.warn .val { color: #FF9500; }
+  .metric.good .val { color: #1D1D1F; }
+  .metric.hero .val { font-size: 36px; }
+  .metric.bad  { background: #FFF0F0; }
+  .metric.warn { background: #FFF7E8; }
+  .metric.hero { grid-column: span 3; background: #FAFAFB; }
+  .metric.hero.bad { background: #FFF0F0; }
+  .metric.hero.warn { background: #FFF7E8; }
+  .badge {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 500;
+  }
+  .badge.bad  { background: #C00000; color: #fff; }
+  .badge.warn { background: #FF9500; color: #fff; }
+  .badge.good { background: #34C759; color: #fff; }
+
+  .heatmap-wrap { margin-top: 18px; padding-top: 18px; border-top: 1px solid #F0F0F2; }
+  .heatmap-title { font-size: 13px; color: #424245; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .heatmap-title span.hint { color: #86868B; font-size: 11px; }
+  .heatmap {
+    display: grid; gap: 2px; font-size: 11px;
+  }
+  .heatmap .hcell {
+    aspect-ratio: 1.6; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; border-radius: 4px;
+    font-weight: 500; color: #1D1D1F; cursor: default;
+  }
+  .heatmap .hhead { background: transparent; color: #86868B; font-weight: 400; font-size: 10px; }
+  .heatmap .hcell.current { outline: 2px solid #1D1D1F; outline-offset: -2px; }
+
+  .snap-section { margin-top: 32px; }
+  .snap-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .snap-head h2 { font-size: 20px; font-weight: 600; }
+  .snap-head .actions { display: flex; gap: 8px; }
+  .snap-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .snap-table th {
+    text-align: left; font-weight: 500; color: #86868B; font-size: 11px;
+    padding: 10px 12px; border-bottom: 1px solid #E5E5E7; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .snap-table td {
+    padding: 12px; border-bottom: 1px solid #F0F0F2;
+  }
+  .snap-table tr:hover td { background: #FAFAFB; }
+  .snap-table .del { color: #86868B; cursor: pointer; font-size: 11px; }
+  .snap-table .del:hover { color: #C00000; }
+  .snap-table .ch-lang { color: #E04E4E; font-weight: 500; }
+  .snap-table .ch-tmk { color: #0071E3; font-weight: 500; }
+  .empty { color: #86868B; font-size: 13px; padding: 24px; text-align: center; }
+
+  .footnote { font-size: 11px; color: #86868B; margin-top: 8px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>浪起 vs TMK · LTV 模拟器</h1>
+      <div class="sub">调参 · 实时看 LTV 利润率 / ROI / 老师业绩 · 热力图 · 场景快照</div>
+    </div>
+    <div>
+      <button class="btn ghost" onclick="resetAll()">恢复默认</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    📌 <b>核心决策指标:LTV 利润率 ≥ 20%</b>(3月基准:浪起 29.3% / TMK 23.4%)· LTV 倍数 = 总LTV ÷ 首单收入,含续费贡献,默认值按 baseline 反推(浪起 3.08x / TMK 3.57x)
+  </div>
+
+  <div class="grid-2">
+    <!-- 浪起 -->
+    <div class="card" id="card-lang">
+      <div class="card-head">
+        <h2><span class="lang">浪起</span> 渠道</h2>
+        <div class="tag">Baseline · 70半径 / 10.2% / LTV 29.3%</div>
+      </div>
+      <div class="params" id="params-lang"></div>
+      <div class="metrics" id="metrics-lang"></div>
+      <div class="heatmap-wrap">
+        <div class="heatmap-title">
+          <span>LTV 利润率热力图</span>
+          <span class="hint">横轴 转化率 · 纵轴 半径 · 黑框=当前 · 红=破20%底线</span>
+        </div>
+        <div class="heatmap" id="heatmap-lang"></div>
+      </div>
+      <button class="btn red" style="margin-top: 16px; width: 100%;" onclick="saveSnapshot('lang')">保存浪起当前场景</button>
+    </div>
+
+    <!-- TMK -->
+    <div class="card" id="card-tmk">
+      <div class="card-head">
+        <h2><span class="tmk">TMK</span> 渠道</h2>
+        <div class="tag">Baseline · 80半径 / 3.7% / LTV 23.4%</div>
+      </div>
+      <div class="params" id="params-tmk"></div>
+      <div class="metrics" id="metrics-tmk"></div>
+      <div class="heatmap-wrap">
+        <div class="heatmap-title">
+          <span>LTV 利润率热力图</span>
+          <span class="hint">横轴 转化率 · 纵轴 半径 · 黑框=当前 · 红=破20%底线</span>
+        </div>
+        <div class="heatmap" id="heatmap-tmk"></div>
+      </div>
+      <button class="btn" style="margin-top: 16px; width: 100%; background: #0071E3;" onclick="saveSnapshot('tmk')">保存 TMK 当前场景</button>
+    </div>
+  </div>
+
+  <div class="snap-section">
+    <div class="snap-head">
+      <h2>场景快照对比</h2>
+      <div class="actions">
+        <button class="btn ghost" onclick="clearSnapshots()">清空</button>
+      </div>
+    </div>
+    <div id="snap-container"></div>
+    <div class="footnote">
+      <strong>计算口径</strong>:<br>
+      · 首单收入/线索 = 转化率 × 客单价 &nbsp;·&nbsp; 总 LTV/线索 = 首单收入 × LTV 倍数(含续费)<br>
+      · <b>LTV 利润率</b>(核心决策) = (总LTV × (1−人力成本率) − CPA) ÷ 总LTV &nbsp;·&nbsp; 底线 20%<br>
+      · 首单利润率 = (首单收入 × (1−人力成本率) − CPA) ÷ 首单收入(参考)<br>
+      · 首单 ROI = 首单收入 ÷ CPA &nbsp;·&nbsp; 综合 ROI = 总LTV ÷ (CPA + 总LTV × 人力成本率)<br>
+      · 老师月业绩 = 半径 × 转化率 × 客单 &nbsp;·&nbsp; 生存底线 ¥15,000
+    </div>
+  </div>
+</div>
+
+<script>
+const CHANNELS = {
+  lang: {
+    name: "浪起",
+    color: "#E04E4E",
+    defaults: { radius: 70, conv: 10.2, price: 3500, ltv_mult: 3.08, labor: 37, cpa: 370 },
+    ranges: {
+      radius: { min: 30, max: 120, step: 1 },
+      conv:   { min: 5,  max: 18,  step: 0.1 },
+      price:  { min: 2000, max: 5000, step: 50 },
+      ltv_mult: { min: 1, max: 5, step: 0.05 },
+      labor:  { min: 20, max: 70, step: 1 },
+      cpa:    { min: 100, max: 600, step: 5 }
+    }
+  },
+  tmk: {
+    name: "TMK",
+    color: "#0071E3",
+    defaults: { radius: 80, conv: 3.7, price: 3000, ltv_mult: 3.57, labor: 42, cpa: 137 },
+    ranges: {
+      radius: { min: 40, max: 160, step: 1 },
+      conv:   { min: 2,  max: 10,  step: 0.1 },
+      price:  { min: 2000, max: 5000, step: 50 },
+      ltv_mult: { min: 1, max: 5, step: 0.05 },
+      labor:  { min: 20, max: 70, step: 1 },
+      cpa:    { min: 50, max: 400, step: 5 }
+    }
+  }
+};
+const PARAM_LABELS = {
+  radius:   { label: "带班半径", tip: "老师同时带的学生数" },
+  conv:     { label: "转化率",   tip: "线索到付费的转化率" },
+  price:    { label: "首单客单", tip: "首次付费客单价" },
+  ltv_mult: { label: "LTV 倍数", tip: "总LTV ÷ 首单收入,含续费贡献,3月实际约 3x" },
+  labor:    { label: "人力成本率", tip: "销售+带班人力 ÷ 总LTV" },
+  cpa:      { label: "单位线索成本", tip: "CPA,投放成本 ÷ 线索数" }
+};
+const SURVIVAL = 15000;
+const LTV_FLOOR = 20;
+
+function calc(p) {
+  const convR = p.conv / 100;
+  const laborR = p.labor / 100;
+  const firstRev = convR * p.price;
+  const totalLTV = firstRev * p.ltv_mult;
+
+  const ltvProfit = totalLTV * (1 - laborR) - p.cpa;
+  const ltvMargin = totalLTV > 0 ? (ltvProfit / totalLTV) * 100 : 0;
+
+  const firstProfit = firstRev * (1 - laborR) - p.cpa;
+  const firstMargin = firstRev > 0 ? (firstProfit / firstRev) * 100 : 0;
+
+  const firstROI = p.cpa > 0 ? firstRev / p.cpa : 0;
+  const totalCost = p.cpa + totalLTV * laborR;
+  const allROI = totalCost > 0 ? totalLTV / totalCost : 0;
+
+  const teacherPerf = p.radius * convR * p.price;
+  return { firstRev, totalLTV, ltvProfit, ltvMargin, firstMargin, firstROI, allROI, teacherPerf };
+}
+
+function fmt(n, d=1) { return Number(n).toFixed(d); }
+function fmtMoney(n) { return "¥" + Math.round(n).toLocaleString(); }
+
+function renderParams(key) {
+  const cfg = CHANNELS[key];
+  const container = document.getElementById("params-" + key);
+  const state = getState(key);
+  container.innerHTML = Object.entries(cfg.ranges).map(([k, r]) => {
+    const meta = PARAM_LABELS[k];
+    return `
+    <div class="param">
+      <label>${meta.label}<span class="help" title="${meta.tip}">?</span></label>
+      <input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${state[k]}"
+             data-ch="${key}" data-key="${k}" oninput="onParamChange(this)">
+      <input type="number" min="${r.min}" max="${r.max}" step="${r.step}" value="${state[k]}"
+             data-ch="${key}" data-key="${k}" oninput="onParamChange(this)">
+    </div>
+  `;
+  }).join("");
+}
+
+const STATE = {
+  lang: {...CHANNELS.lang.defaults},
+  tmk: {...CHANNELS.tmk.defaults}
+};
+function getState(key) { return STATE[key]; }
+
+function onParamChange(el) {
+  const ch = el.dataset.ch;
+  const k = el.dataset.key;
+  let v = parseFloat(el.value);
+  if (isNaN(v)) return;
+  STATE[ch][k] = v;
+  const siblings = document.querySelectorAll(`[data-ch="${ch}"][data-key="${k}"]`);
+  siblings.forEach(s => { if (s !== el) s.value = v; });
+  renderMetrics(ch);
+  renderHeatmap(ch);
+}
+
+function renderMetrics(key) {
+  const p = getState(key);
+  const r = calc(p);
+
+  const ltvStatus = r.ltvMargin < LTV_FLOOR ? "bad" : (r.ltvMargin < 25 ? "warn" : "good");
+  const ltvBadge  = r.ltvMargin < LTV_FLOOR ? "破底线" : (r.ltvMargin < 25 ? "偏低" : "健康");
+
+  const perfStatus = r.teacherPerf < SURVIVAL ? "bad" : (r.teacherPerf < 18000 ? "warn" : "good");
+  const perfBadge  = r.teacherPerf < SURVIVAL ? "未达底线" : (r.teacherPerf < 18000 ? "勉强" : "健康");
+
+  const roiStatus    = r.firstROI < 1 ? "bad" : (r.firstROI < 1.2 ? "warn" : "good");
+  const roiBadge     = r.firstROI < 1 ? "亏损" : (r.firstROI < 1.2 ? "薄利" : "健康");
+  const allRoiStatus = r.allROI < 1.3 ? "bad" : (r.allROI < 1.6 ? "warn" : "good");
+  const firstMarginStatus = r.firstMargin < 0 ? "bad" : (r.firstMargin < 20 ? "warn" : "good");
+
+  document.getElementById("metrics-" + key).innerHTML = `
+    <div class="metric hero ${ltvStatus}">
+      <div class="badge ${ltvStatus}">${ltvBadge}</div>
+      <div class="name">LTV 利润率 · 核心决策</div>
+      <div class="val">${fmt(r.ltvMargin)}%</div>
+      <div class="sub">底线 ${LTV_FLOOR}% · 总LTV ${fmtMoney(r.totalLTV)}/线索 · 利润 ${fmtMoney(r.ltvProfit)}/线索</div>
+    </div>
+    <div class="metric ${perfStatus}">
+      <div class="badge ${perfStatus}">${perfBadge}</div>
+      <div class="name">老师月业绩</div>
+      <div class="val">${fmtMoney(r.teacherPerf)}</div>
+      <div class="sub">生存线 ${fmtMoney(SURVIVAL)}</div>
+    </div>
+    <div class="metric ${roiStatus}">
+      <div class="badge ${roiStatus}">${roiBadge}</div>
+      <div class="name">首单 ROI</div>
+      <div class="val">${fmt(r.firstROI, 2)}</div>
+      <div class="sub">首单收入 / CPA</div>
+    </div>
+    <div class="metric ${allRoiStatus}">
+      <div class="name">综合 ROI</div>
+      <div class="val">${fmt(r.allROI, 2)}</div>
+      <div class="sub">含人力 · 总LTV/总成本</div>
+    </div>
+    <div class="metric ${firstMarginStatus}" style="grid-column: span 2;">
+      <div class="name">首单利润率(参考)</div>
+      <div class="val">${fmt(r.firstMargin)}%</div>
+      <div class="sub">不含续费 · 反映纯首单经济性</div>
+    </div>
+  `;
+}
+
+function heatColor(m) {
+  if (m < 0) return "#FFE5E5";
+  if (m < LTV_FLOOR) return `rgba(192,0,0,${0.2 + (LTV_FLOOR-m)/40})`;
+  if (m < 30) return `rgba(255,149,0,${0.15 + (30-m)/60})`;
+  return `rgba(52,199,89,${0.15 + Math.min(m-30,20)/40})`;
+}
+
+function renderHeatmap(key) {
+  const p = getState(key);
+  const cfg = CHANNELS[key];
+  const rRange = cfg.ranges.radius;
+  const cRange = cfg.ranges.conv;
+  const radii = [];
+  const convs = [];
+  const RN = 6, CN = 6;
+  for (let i = 0; i < RN; i++) radii.push(Math.round(rRange.min + (rRange.max - rRange.min) * i / (RN-1)));
+  for (let i = 0; i < CN; i++) convs.push(+(cRange.min + (cRange.max - cRange.min) * i / (CN-1)).toFixed(1));
+
+  const curRIdx = radii.reduce((best, r, i) => Math.abs(r - p.radius) < Math.abs(radii[best] - p.radius) ? i : best, 0);
+  const curCIdx = convs.reduce((best, c, i) => Math.abs(c - p.conv) < Math.abs(convs[best] - p.conv) ? i : best, 0);
+
+  const hm = document.getElementById("heatmap-" + key);
+  hm.style.gridTemplateColumns = `60px repeat(${CN}, 1fr)`;
+  let html = `<div class="hcell hhead">半径\\转化率</div>`;
+  convs.forEach(c => html += `<div class="hcell hhead">${fmt(c)}%</div>`);
+  radii.forEach((rad, ri) => {
+    html += `<div class="hcell hhead">${rad}</div>`;
+    convs.forEach((cv, ci) => {
+      const r = calc({...p, radius: rad, conv: cv});
+      const bg = heatColor(r.ltvMargin);
+      const cur = (ri === curRIdx && ci === curCIdx) ? "current" : "";
+      const perf = Math.round(rad * cv/100 * p.price);
+      html += `<div class="hcell ${cur}" style="background:${bg}" title="半径 ${rad} · ${fmt(cv)}% · LTV利润率 ${fmt(r.ltvMargin,1)}% · 业绩 ¥${perf.toLocaleString()}">${fmt(r.ltvMargin, 0)}%</div>`;
+    });
+  });
+  hm.innerHTML = html;
+}
+
+const SNAPS = [];
+function saveSnapshot(key) {
+  const p = getState(key);
+  const r = calc(p);
+  SNAPS.push({ ch: key, ts: Date.now(), params: {...p}, result: r });
+  renderSnapshots();
+}
+function clearSnapshots() { SNAPS.length = 0; renderSnapshots(); }
+function deleteSnap(i) { SNAPS.splice(i, 1); renderSnapshots(); }
+function restoreSnap(i) {
+  const s = SNAPS[i];
+  STATE[s.ch] = {...s.params};
+  renderAll(s.ch);
+}
+
+function renderSnapshots() {
+  const c = document.getElementById("snap-container");
+  if (SNAPS.length === 0) { c.innerHTML = `<div class="card"><div class="empty">点击上方"保存场景"按钮添加对比场景</div></div>`; return; }
+  let html = `<div class="card" style="padding: 8px; overflow-x: auto;"><table class="snap-table">
+    <tr><th>渠道</th><th>半径</th><th>转化率</th><th>客单</th><th>LTV倍数</th><th>人力%</th><th>CPA</th>
+    <th>LTV利润率</th><th>首单利润率</th><th>老师业绩</th><th>首ROI</th><th>综合ROI</th><th></th></tr>`;
+  SNAPS.forEach((s, i) => {
+    const chLabel = s.ch === "lang" ? "浪起" : "TMK";
+    const chCls = s.ch === "lang" ? "ch-lang" : "ch-tmk";
+    const r = s.result;
+    const ltvBad = r.ltvMargin < LTV_FLOOR ? "color:#C00000;font-weight:600;" : "";
+    const perfBad = r.teacherPerf < SURVIVAL ? "color:#C00000;font-weight:600;" : "";
+    html += `<tr style="cursor:pointer;" onclick="restoreSnap(${i})">
+      <td class="${chCls}">${chLabel}</td>
+      <td>${s.params.radius}</td>
+      <td>${fmt(s.params.conv)}%</td>
+      <td>¥${s.params.price}</td>
+      <td>${fmt(s.params.ltv_mult,2)}x</td>
+      <td>${s.params.labor}%</td>
+      <td>¥${s.params.cpa}</td>
+      <td style="${ltvBad}">${fmt(r.ltvMargin)}%</td>
+      <td>${fmt(r.firstMargin)}%</td>
+      <td style="${perfBad}">${fmtMoney(r.teacherPerf)}</td>
+      <td>${fmt(r.firstROI,2)}</td>
+      <td>${fmt(r.allROI,2)}</td>
+      <td><span class="del" onclick="event.stopPropagation();deleteSnap(${i})">删除</span></td>
+    </tr>`;
+  });
+  html += `</table></div>`;
+  c.innerHTML = html;
+}
+
+function renderAll(key) {
+  renderParams(key);
+  renderMetrics(key);
+  renderHeatmap(key);
+}
+function resetAll() {
+  STATE.lang = {...CHANNELS.lang.defaults};
+  STATE.tmk = {...CHANNELS.tmk.defaults};
+  renderAll("lang");
+  renderAll("tmk");
+}
+
+renderAll("lang");
+renderAll("tmk");
+renderSnapshots();
+</script>
+</body>
+</html>
